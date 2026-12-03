@@ -4,8 +4,8 @@ import static org.schabi.newpipe.database.sponsorblock.dao.SponsorBlockWhitelist
 import static org.schabi.newpipe.database.sponsorblock.dao.SponsorBlockWhitelistEntry.UPLOADER;
 
 import androidx.annotation.NonNull;
-import androidx.room.ColumnInfo;
-import androidx.room.Entity;
+import androidx.room3.ColumnInfo;
+import androidx.room3.Entity;
 
 @Entity(tableName = SPONSORBLOCK_WHITELIST_TABLE,
         primaryKeys = {UPLOADER}

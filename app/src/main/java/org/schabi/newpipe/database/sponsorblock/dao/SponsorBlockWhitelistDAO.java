@@ -3,8 +3,8 @@ package org.schabi.newpipe.database.sponsorblock.dao;
 import static org.schabi.newpipe.database.sponsorblock.dao.SponsorBlockWhitelistEntry.SPONSORBLOCK_WHITELIST_TABLE;
 import static org.schabi.newpipe.database.sponsorblock.dao.SponsorBlockWhitelistEntry.UPLOADER;
 
-import androidx.room.Dao;
-import androidx.room.Query;
+import androidx.room3.Dao;
+import androidx.room3.Query;
 
 import org.schabi.newpipe.database.BasicDAO;
 

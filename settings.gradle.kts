@@ -32,9 +32,11 @@ include("shared")
 // We assume, that NewPipe and NewPipe Extractor have the same parent directory.
 // If this is not the case, please change the path in includeBuild().
 
-//    includeBuild("../NewPipeExtractor") {
-//        dependencySubstitution {
-//            substitute(module("com.github.TeamNewPipe:NewPipeExtractor"))
-//                .using(project(":extractor"))
-//        }
-//    }
+// Tubular uses a patched NewPipe Extractor (SponsorBlock and ReturnYouTubeDislike support),
+// built from the TubularExtractor repository on top of NewPipe Extractor v0.27.1.
+includeBuild("../extractor/NewPipeExtractor") {
+    dependencySubstitution {
+        substitute(module("com.github.polymorphicshade:TubularExtractor"))
+            .using(project(":extractor"))
+    }
+}
