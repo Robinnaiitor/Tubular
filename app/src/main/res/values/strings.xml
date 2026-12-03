@@ -1035,4 +1035,15 @@
     <string name="api23_requirement_dialog_title">NewPipe is dropping support for Android 5</string>
     <string name="api23_requirement_dialog_message">Unfortunately NewPipe depends on a few libraries that dropped support for Android 5.0 and 5.1. The next NewPipe release will therefore only work on devices with Android 6 or higher, sadly. Read more in the blogpost.</string>
     <string name="api23_requirement_dialog_blogpost">Blogpost</string>
+    <!-- Channel blacklist -->
+    <string name="blacklist_channel">Blacklist channel</string>
+    <string name="channel_blacklist_title">Channel blacklist</string>
+    <string name="channel_blacklist_summary">Hide videos from these channels in search results</string>
+    <string name="channel_blacklist_empty">No blacklisted channels. Long press a video in search and choose \"Blacklist channel\" to add one.</string>
+    <string name="channel_blacklist_removed">Removed from blacklist</string>
+    <string name="channel_blacklist_added">Channel blacklisted</string>
+    <string name="channel_blacklist_already_added">Channel is already blacklisted</string>
+    <string name="channel_blacklist_remove">Remove</string>
+    <!-- Search duration filter -->
+    <string name="search_exclude_short_videos">Exclude videos under 5 minutes</string>
 </resources>

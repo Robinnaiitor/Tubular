@@ -20,6 +20,7 @@ import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.local.dialog.PlaylistAppendDialog;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.util.ChannelBlacklist;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.external_communication.KoreUtils;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
@@ -48,6 +49,18 @@ public enum StreamDialogDefaultEntry {
     SHOW_CHANNEL_DETAILS(R.string.show_channel_details, (fragment, item) ->
             fetchUploaderUrlIfSparse(fragment.requireContext(), item.getServiceId(), item.getUrl(),
                     item.getUploaderUrl(), url -> openChannelFragment(fragment, item, url))
+    ),
+
+    /**
+     * Adds the uploader's channel to the search blacklist, so its videos are hidden from search
+     * results. The channel is managed in the settings.
+     */
+    BLACKLIST_CHANNEL(R.string.blacklist_channel, (fragment, item) ->
+            fetchUploaderUrlIfSparse(fragment.requireContext(), item.getServiceId(), item.getUrl(),
+                    item.getUploaderUrl(), url -> ChannelBlacklist.add(
+                            fragment.requireContext().getApplicationContext(),
+                            item.getServiceId(), url, item.getUploaderName() == null
+                                    ? "" : item.getUploaderName()))
     ),
 
     /**

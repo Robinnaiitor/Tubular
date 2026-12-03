@@ -330,6 +330,9 @@ public final class InfoItemDialog {
             addPlayWithKodiEntryIfNeeded();
             addMarkAsWatchedEntryIfNeeded();
             addEntry(StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS);
+            if (infoItem.getUploaderUrl() != null && !infoItem.getUploaderUrl().isEmpty()) {
+                addEntry(StreamDialogDefaultEntry.BLACKLIST_CHANNEL);
+            }
             return this;
         }
 

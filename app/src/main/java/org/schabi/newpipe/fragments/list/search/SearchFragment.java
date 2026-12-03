@@ -65,6 +65,7 @@ import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.exceptions.ParsingException;
 import org.schabi.newpipe.extractor.search.SearchExtractor;
 import org.schabi.newpipe.extractor.search.SearchInfo;
+import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.services.peertube.linkHandler.PeertubeSearchQueryHandlerFactory;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeSearchQueryHandlerFactory;
 import org.schabi.newpipe.fragments.BackPressable;
@@ -73,6 +74,7 @@ import org.schabi.newpipe.ktx.AnimationType;
 import org.schabi.newpipe.ktx.ExceptionUtils;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.settings.NewPipeSettings;
+import org.schabi.newpipe.util.ChannelBlacklist;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.ExtractorHelper;
@@ -116,6 +118,13 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     @State
     int filterItemCheckedId = -1;
+
+    /** Whether videos shorter than {@link #SHORT_VIDEO_MAX_SECONDS} are hidden from results. */
+    @State
+    boolean excludeShortVideos = false;
+
+    /** Videos at most this long (in seconds) count as "short" for the duration filter. */
+    private static final long SHORT_VIDEO_MAX_SECONDS = 5 * 60;
 
     @State
     protected int serviceId = Constants.NO_SERVICE_ID;
@@ -491,7 +500,14 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         menu.setGroupCheckable(1, true, true);
 
         restoreFilterChecked(menu, filterItemCheckedId);
+
+        final MenuItem excludeShortItem = menu.add(3, EXCLUDE_SHORT_MENU_ID, 2,
+                getString(R.string.search_exclude_short_videos));
+        excludeShortItem.setCheckable(true);
+        excludeShortItem.setChecked(excludeShortVideos);
     }
+
+    private static final int EXCLUDE_SHORT_MENU_ID = Integer.MAX_VALUE;
 
     private SpannableString getStyledHeader(final String title) {
         final SpannableString styledTitle = new SpannableString(title);
@@ -504,6 +520,15 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
+        if (item.getItemId() == EXCLUDE_SHORT_MENU_ID) {
+            excludeShortVideos = !excludeShortVideos;
+            item.setChecked(excludeShortVideos);
+            // re-filter what is already on screen by running the current search again
+            if (!TextUtils.isEmpty(searchString)) {
+                search(searchString, contentFilter, sortFilter);
+            }
+            return true;
+        }
         final var filter = Collections.singletonList(menuItemToFilterName.get(item.getItemId()));
         changeContentFilter(item, filter);
         return true;
@@ -979,6 +1004,30 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     // Utils
     //////////////////////////////////////////////////////////////////////////*/
 
+    // Removes blacklisted channels and, when enabled, short videos from search results.
+    // Items that are not videos (channels, playlists) are always kept.
+    private List<InfoItem> filterSearchItems(@Nullable final List<? extends InfoItem> items) {
+        final List<InfoItem> result = new ArrayList<>();
+        if (items == null) {
+            return result;
+        }
+        final Context context = getContext();
+        for (final InfoItem item : items) {
+            if (item instanceof StreamInfoItem) {
+                final StreamInfoItem stream = (StreamInfoItem) item;
+                if (context != null && ChannelBlacklist.isBlacklisted(context, stream)) {
+                    continue;
+                }
+                if (excludeShortVideos && stream.getDuration() > 0
+                        && stream.getDuration() <= SHORT_VIDEO_MAX_SECONDS) {
+                    continue;
+                }
+            }
+            result.add(item);
+        }
+        return result;
+    }
+
     private void changeContentFilter(final MenuItem item, final List<String> theContentFilter) {
         filterItemCheckedId = item.getItemId();
         item.setChecked(true);
@@ -1083,8 +1132,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         nextPage = result.getNextPage();
 
         if (infoListAdapter.getItemsList().isEmpty()) {
-            if (!result.getRelatedItems().isEmpty()) {
-                infoListAdapter.addInfoItemList(result.getRelatedItems());
+            final List<InfoItem> visible = filterSearchItems(result.getRelatedItems());
+            if (!visible.isEmpty()) {
+                infoListAdapter.addInfoItemList(visible);
             } else {
                 infoListAdapter.clearStreamItemList();
                 showEmptyState();
@@ -1129,7 +1179,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     @Override
     public void handleNextItems(final ListExtractor.InfoItemsPage<?> result) {
         showListFooter(false);
-        infoListAdapter.addInfoItemList(result.getItems());
+        infoListAdapter.addInfoItemList(filterSearchItems(result.getItems()));
 
         if (!result.getErrors().isEmpty()) {
             // nextPage should be non-null at this point, because it refers to the page

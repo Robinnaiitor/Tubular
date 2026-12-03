@@ -60,6 +60,13 @@
         app:iconSpaceReserved="false" />
 
     <PreferenceScreen
+        android:fragment="org.schabi.newpipe.settings.ChannelBlacklistFragment"
+        android:icon="@drawable/ic_close"
+        android:title="@string/channel_blacklist_title"
+        android:summary="@string/channel_blacklist_summary"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceScreen
         android:fragment="org.schabi.newpipe.settings.ReturnYouTubeDislikeSettingsFragment"
         android:icon="@drawable/ic_thumb_down"
         android:title="ReturnYouTubeDislike"

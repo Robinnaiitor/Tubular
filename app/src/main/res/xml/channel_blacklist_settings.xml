@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/channel_blacklist_title">
+
+    <PreferenceCategory
+        android:key="channel_blacklist_category"
+        android:summary="@string/channel_blacklist_summary"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>
