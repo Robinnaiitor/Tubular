@@ -28,15 +28,5 @@ include(":app") // androidApp
 include(":desktopApp")
 include("shared")
 
-// Use a local copy of NewPipe Extractor by uncommenting the lines below.
-// We assume, that NewPipe and NewPipe Extractor have the same parent directory.
-// If this is not the case, please change the path in includeBuild().
-
 // Tubular uses a patched NewPipe Extractor (SponsorBlock and ReturnYouTubeDislike support),
-// built from the TubularExtractor repository on top of NewPipe Extractor v0.27.1.
-includeBuild("../extractor/NewPipeExtractor") {
-    dependencySubstitution {
-        substitute(module("com.github.polymorphicshade:TubularExtractor"))
-            .using(project(":extractor"))
-    }
-}
+// fetched from https://github.com/Robinnaiitor/TubularExtractor through JitPack.
